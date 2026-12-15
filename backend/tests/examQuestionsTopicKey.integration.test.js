@@ -72,8 +72,10 @@ describe("ExamQuestion topicKey validation", () => {
         marks: 4,
         question: "State two characteristics of living organisms.",
         markScheme: [
-          "Award 1 mark for each valid characteristic such as movement or respiration.",
-          "Award 1 mark for a second distinct characteristic.",
+          "Award 1 mark for movement as a characteristic of living organisms.",
+          "Award 1 mark for respiration as a characteristic of living organisms.",
+          "Award 1 mark for sensitivity as a characteristic of living organisms.",
+          "Award 1 mark for growth as a characteristic of living organisms.",
         ],
         correctAnswer: "Movement and respiration are characteristics of living organisms.",
       });
