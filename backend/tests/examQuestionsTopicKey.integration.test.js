@@ -57,6 +57,31 @@ describe("ExamQuestion topicKey validation", () => {
     expect(res.body.question.topicKey).toBe("photosynthesis");
   });
 
+  test("POST with Edexcel characteristics collision leaf topicKey accepts and stores", async () => {
+    const topicKey = "characteristics-of-living-organisms";
+    const res = await request(app)
+      .post("/api/exam-questions")
+      .set("Authorization", `Bearer ${teacherToken}`)
+      .send({
+        subject: "Biology",
+        specKey: "edexcel-igcse-biology",
+        examBoard: "Edexcel",
+        level: "IGCSE",
+        topicKey,
+        type: "short",
+        marks: 4,
+        question: "State two characteristics of living organisms.",
+        markScheme: [
+          "Award 1 mark for each valid characteristic such as movement or respiration.",
+          "Award 1 mark for a second distinct characteristic.",
+        ],
+        correctAnswer: "Movement and respiration are characteristics of living organisms.",
+      });
+    expect(res.status).toBe(201);
+    expect(res.body.question).toBeDefined();
+    expect(res.body.question.topicKey).toBe(topicKey);
+  });
+
   test("POST with invalid topicKey returns 400", async () => {
     const res = await request(app)
       .post("/api/exam-questions")
