@@ -10,6 +10,8 @@ const {
 
 const EDEXCEL_MENSTRUAL_CYCLE_KEY = "roles-of-oestrogen-and-progesterone-in-the-menstrual-cycle";
 const EDEXCEL_MENSTRUAL_CYCLE_NAMESPACED = `edexcel-igcse-biology:${EDEXCEL_MENSTRUAL_CYCLE_KEY}`;
+const EDEXCEL_CHARACTERISTICS_KEY = "characteristics-of-living-organisms";
+const EDEXCEL_CHARACTERISTICS_NAMESPACED = `edexcel-igcse-biology:${EDEXCEL_CHARACTERISTICS_KEY}`;
 
 describe("topicTaxonomy", () => {
   test("findTopicByKey returns topic for valid key", () => {
@@ -70,6 +72,23 @@ describe("Edexcel IGCSE Biology topic validation", () => {
 
   test("isValidTopicForSpec rejects Edexcel section slug", () => {
     expect(isValidTopicForSpec("edexcel-igcse-biology", "reproduction")).toBe(false);
+  });
+
+  test("section/leaf slug collision: characteristics-of-living-organisms resolves as leaf", () => {
+    const t = findEdexcelIgcseBiologyTopicByKey(EDEXCEL_CHARACTERISTICS_KEY);
+    expect(t).not.toBeNull();
+    expect(t.key).toBe(EDEXCEL_CHARACTERISTICS_KEY);
+    expect(t.topic).toMatch(/Characteristics of Living Organisms/i);
+    expect(t.topicKey).toBe(EDEXCEL_CHARACTERISTICS_NAMESPACED);
+    expect(isValidTopicForSpec("edexcel-igcse-biology", EDEXCEL_CHARACTERISTICS_KEY)).toBe(true);
+    expect(isValidTopicForSpec("edexcel-igcse-biology", EDEXCEL_CHARACTERISTICS_NAMESPACED)).toBe(
+      true
+    );
+  });
+
+  test("hierarchy-only section slug without matching leaf stays invalid", () => {
+    expect(isValidTopicForSpec("edexcel-igcse-biology", "variety-of-living-organisms")).toBe(false);
+    expect(findEdexcelIgcseBiologyTopicByKey("variety-of-living-organisms")).toBeNull();
   });
 
   test("AQA GCSE Biology validation remains unchanged", () => {

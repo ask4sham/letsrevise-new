@@ -217,6 +217,24 @@ function isTaxonomyHierarchySlug(taxonomy, slug) {
   return false;
 }
 
+function hasLeafTopicForSlug(taxonomy, slug) {
+  if (!taxonomy || !Array.isArray(taxonomy.units)) return false;
+  const k = String(slug || "").trim().toLowerCase();
+  if (!k) return false;
+  const specKey = taxonomy.specKey || "";
+  for (const u of taxonomy.units) {
+    for (const t of u.topics || []) {
+      if (topicSlugMatches(t, k, specKey) && !isTopicGroup(t)) return true;
+    }
+    for (const sec of u.sections || []) {
+      for (const t of sec.topics || []) {
+        if (topicSlugMatches(t, k, specKey) && !isTopicGroup(t)) return true;
+      }
+    }
+  }
+  return false;
+}
+
 /**
  * Find a leaf lesson topic in a taxonomy (flat unit.topics or sectioned unit.sections[].topics).
  * Rejects main-topic unit keys and section slugs for sectioned taxonomies.
@@ -228,7 +246,7 @@ function findLeafTopicInTaxonomy(taxonomy, slug) {
   if (!taxonomy || !Array.isArray(taxonomy.units)) return null;
   const k = String(slug || "").trim().toLowerCase();
   if (!k) return null;
-  if (isTaxonomyHierarchySlug(taxonomy, k)) return null;
+  if (isTaxonomyHierarchySlug(taxonomy, k) && !hasLeafTopicForSlug(taxonomy, k)) return null;
 
   const specKey = taxonomy.specKey || "";
   for (const u of taxonomy.units) {
